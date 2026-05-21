@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Replacement Algorithms Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Page Replacement Algorithms Simulator</h1>
+            <p>Visualize and compare FIFO, LRU, OPT, and Clock algorithms</p>
+        </header>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="control-section">
+                <label for="numFrames">Number of Frames:</label>
+                <input type="number" id="numFrames" min="1" max="10" value="3">
+            </div>
+
+            <div class="control-section">
+                <label for="pageSequence">Page Reference Sequence (comma-separated):</label>
+                <textarea id="pageSequence" placeholder="e.g., 7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1" rows="2"></textarea>
+            </div>
+
+            <div class="control-buttons">
+                <button id="loadButton" class="btn btn-primary">Load Sequence</button>
+                <button id="resetButton" class="btn btn-secondary">Reset</button>
+                <button id="autoPlayButton" class="btn btn-success">Auto Play</button>
+                <button id="pauseButton" class="btn btn-warning" disabled>Pause</button>
+            </div>
+
+            <div class="control-section">
+                <label for="speed">Execution Speed:</label>
+                <input type="range" id="speed" min="100" max="2000" value="500" step="100">
+                <span id="speedLabel">Normal</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Algorithm Selector -->
+            <div class="algorithm-selector">
+                <h2>Select Algorithm</h2>
+                <div class="algorithm-buttons">
+                    <button id="algoFIFO" class="algo-btn active" data-algo="FIFO">FIFO</button>
+                    <button id="algoLRU" class="algo-btn" data-algo="LRU">LRU</button>
+                    <button id="algoOPT" class="algo-btn" data-algo="OPT">OPT</button>
+                    <button id="algoClock" class="algo-btn" data-algo="Clock">Clock</button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Simulation Display -->
+            <div class="simulation-panel">
+                <div class="info-bar">
+                    <div class="info-item">
+                        <span class="label">Current Page:</span>
+                        <span id="currentPage" class="value">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Page Faults:</span>
+                        <span id="pageFaults" class="value">0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Page Hits:</span>
+                        <span id="pageHits" class="value">0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Hit Ratio:</span>
+                        <span id="hitRatio" class="value">0%</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Step:</span>
+                        <span id="currentStep" class="value">0</span>
+                    </div>
+                </div>
+
+                <!-- Frame Display - Table Format -->
+                <div class="frames-display">
+                    <h3>Memory Frames at Each Step</h3>
+                    <div class="table-wrapper">
+                        <table id="framesTable" class="frames-table">
+                            <thead>
+                                <tr id="stepsHeader">
+                                    <th>Frame</th>
+                                </tr>
+                            </thead>
+                            <tbody id="framesTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Execution Controls -->
+                <div class="execution-controls">
+                    <button id="prevButton" class="btn btn-small" disabled>◄ Previous</button>
+                    <button id="nextButton" class="btn btn-small" disabled>Next ►</button>
+                    <button id="runAllButton" class="btn btn-small" disabled>Run All</button>
+                </div>
+
+                <!-- Reference String Display -->
+                <div class="reference-string">
+                    <h3>Page Reference Sequence</h3>
+                    <div id="reference-display" class="reference-display"></div>
+                </div>
+
+                <!-- Action Log -->
+                <div class="action-log">
+                    <h3>Execution Log</h3>
+                    <div id="actionLog" class="log-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="statistics-section">
+            <h2>Comparison Statistics</h2>
+            <div class="stats-container">
+                <div class="stats-table">
+                    <table id="comparisonTable">
+                        <thead>
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>Page Faults</th>
+                                <th>Page Hits</th>
+                                <th>Hit Ratio</th>
+                                <th>Fault Ratio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>FIFO</td>
+                                <td id="fifo-faults">-</td>
+                                <td id="fifo-hits">-</td>
+                                <td id="fifo-hitRatio">-</td>
+                                <td id="fifo-faultRatio">-</td>
+                            </tr>
+                            <tr>
+                                <td>LRU</td>
+                                <td id="lru-faults">-</td>
+                                <td id="lru-hits">-</td>
+                                <td id="lru-hitRatio">-</td>
+                                <td id="lru-faultRatio">-</td>
+                            </tr>
+                            <tr>
+                                <td>OPT</td>
+                                <td id="opt-faults">-</td>
+                                <td id="opt-hits">-</td>
+                                <td id="opt-hitRatio">-</td>
+                                <td id="opt-faultRatio">-</td>
+                            </tr>
+                            <tr>
+                                <td>Clock</td>
+                                <td id="clock-faults">-</td>
+                                <td id="clock-hits">-</td>
+                                <td id="clock-hitRatio">-</td>
+                                <td id="clock-faultRatio">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Comparison Chart -->
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <h2>Algorithm Explanations</h2>
+            <div class="explanations">
+                <div class="explanation">
+                    <h4>FIFO (First In First Out)</h4>
+                    <p>Replaces the oldest page in memory. Simple but may have poor performance due to removing pages that are still frequently used.</p>
+                </div>
+                <div class="explanation">
+                    <h4>LRU (Least Recently Used)</h4>
+                    <p>Replaces the page that has not been used for the longest time. Good performance as it assumes recently used pages will be used again soon.</p>
+                </div>
+                <div class="explanation">
+                    <h4>OPT (Optimal)</h4>
+                    <p>Replaces the page that will not be used for the longest time in the future. Theoretical best but impractical since it requires future knowledge.</p>
+                </div>
+                <div class="explanation">
+                    <h4>Clock Algorithm</h4>
+                    <p>Uses a circular queue and reference bits. More practical than LRU, it provides good performance with lower overhead.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="algorithms.js"></script>
+    <script src="simulator.js"></script>
+</body>
+</html>
